@@ -29,7 +29,7 @@ textarea{height:96px;resize:vertical}select{margin-top:8px}
 <details><summary>手入力で選ぶ</summary>
 <select id="sp"><option value="">都道府県</option></select><select id="sc"><option value="">市区町村</option></select><select id="sw"><option value="">区（ある場合）</option></select></details>
 </div>
-<p class="hint" style="margin-top:24px;text-align:center">コード表：<span id="ver">未読込</span> ・ <a href="#" id="swap" style="color:inherit">入れ替える</a></p>
+<p class="hint" style="margin-top:24px;text-align:center">コード表：<span id="ver">未読込</span> ・ <a href="#" id="swap" style="color:inherit">入れ替える</a><br>アプリ：2026/12/19-1</p>
 <script>var D,Y,Z;;
 function norm(s){return s.normalize('NFKC').replace(/〒?\d{3}-?\d{4}/,'').replace(/\s/g,'').replace(/[ヶヵケ]/g,'ケ').replace(/[瀦髙﨑邊邉澤濱嶋條櫻國德]/g,function(x){return '潴高崎辺辺沢浜島条桜国徳'['瀦髙﨑邊邉澤濱嶋條櫻國德'.indexOf(x)];});}
 function hit(x,r){var p=x[0];if(x.length>2){if(!r.startsWith(p))return false;var m=r.slice(p.length).match(/^\D*(\d+)/);return !!m&&+m[1]>=x[2]&&+m[1]<=x[3];}
