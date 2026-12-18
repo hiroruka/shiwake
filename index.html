@@ -17,7 +17,7 @@ textarea{height:96px;resize:vertical}select{margin-top:8px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-top:12px}
 .code{font-size:64px;font-weight:800;letter-spacing:4px;line-height:1.1}.nm{color:var(--mut);font-size:14px}
 .warn{background:var(--wb);color:var(--wn);border-radius:10px;padding:10px;margin-top:10px;font-size:14px}
-.rb{color:var(--mut);font-size:14px;margin-top:2px}.c{display:block;width:100%;text-align:left;margin-top:8px}details{margin-top:14px}summary{color:var(--mut)}
+.rb{color:var(--mut);font-size:14px;margin-top:2px}.opt{margin-top:12px}.opt summary{color:var(--mut)}.c{display:block;width:100%;text-align:left;margin-top:8px}details{margin-top:14px}summary{color:var(--mut)}
 </style></head><body><main>
 <h1>仕分コード検索</h1>
 <div id="setup" class="card" style="display:none"><b>コード表を読み込んでください</b><p class="hint">コード表のファイル（shiwake_data.json）を選ぶと、このiPhoneの中にだけ保存されます。外部には送られません。</p><input type="file" id="file" accept=".json,application/json"><p id="setupmsg" class="warn" style="display:none"></p></div>
@@ -40,7 +40,7 @@ function find(addr){var a=norm(addr),all=Object.keys(D),ps=all.filter(function(p
  if(hs.length){var mi=Math.min.apply(null,hs.map(function(h){return h.i;}));hs=hs.filter(function(h){return h.i===mi;});var ml=Math.max.apply(null,hs.map(function(h){return h.c.length;}));return hs.filter(function(h){return h.c.length===ml;});}
  sc.forEach(function(p){var base=ps.length?a.slice(a.indexOf(p)+p.length):a;Object.keys(D[p]).forEach(function(c){Object.keys(D[p][c].w||{}).forEach(function(w){if(base.indexOf(w)>=0)hs.push({p:p,c:c,w:w,rest:base.slice(base.indexOf(w))});});});});
  return hs;}
-function resolve(h){var C=D[h.p][h.c],r=h.rest,o={name:h.p+h.c,warn:[],p:h.p,c:h.c,rest:h.rest},n=(C.x||[]).length,x=best(C.x,r);
+function resolve0(h){var C=D[h.p][h.c],r=h.rest,o={name:h.p+h.c,warn:[],p:h.p,c:h.c,rest:h.rest},n=(C.x||[]).length,x=best(C.x,r);
  if(C.s)o.warn.push('一部の町名リストが未登録です。原本で確認してください。');
  if(x){o.code=x[1];o.why='町名の例外：'+x[0];return o;}
  if(C.w){var ks=Object.keys(C.w).filter(function(w){return r.startsWith(w);}).sort(function(a,b){return b.length-a.length;}),w=ks[0];
@@ -71,10 +71,15 @@ function pick(v){var p=pick0(v),z=zipOf(v),za=z?zipAddr(z):null;if(!za)return p;
 
 var $=function(i){return document.getElementById(i);};
 function esc(s){return s.replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function lab(x){return x.length>2?x[0]+' '+x[2]+'~'+x[3]+'番地':x[0];}
+function resolve(h){var o=resolve0(h),C=D[h.p][h.c],L=(C.x||[]).slice(),d=C.d||C.b;
+ if(C.w){var wk=Object.keys(C.w).filter(function(w){return h.rest.indexOf(w)===0;}).sort(function(a,b){return b.length-a.length;})[0];if(wk){var W=C.w[wk];L=L.concat(W.x||[]);d=W.c||W.d||d;}}
+ if(o.code&&L.length){o.opts=L.map(function(x){return [lab(x),x[1]];});o.def=d||'';}return o;}
 function show(o,extra){var h='<div class="card">'+(o.src?'<div class="nm">読取：'+esc(o.src)+'</div>':'');
  if(o.code){var y=yomi(o);h+='<div class="nm">'+esc(o.name+(y?y.a:''))+'</div>'+(y?'<div class="rb">'+esc(y.r)+'</div>':'')+'<div class="code">'+o.code+'</div><div class="nm">'+esc(o.why)+'</div>';}
  else{h+='<b>'+esc(o.msg||'')+'</b>';(o.need||[]).slice(0,40).forEach(function(v){h+='<button class="c" data-t="'+esc(v)+'">'+esc(v)+'</button>';});}
  (o.warn||[]).forEach(function(w){h+='<div class="warn">⚠ '+esc(w)+'</div>';});
+ if(o.code&&o.opts){h+='<details class="opt"><summary>町名の例外から選ぶ（'+o.opts.length+'件）</summary>'+(o.def?'<button class="c" data-c="'+o.def+'" data-l="下記以外">下記以外 → '+o.def+'</button>':'')+o.opts.map(function(x){return '<button class="c" data-c="'+x[1]+'" data-l="'+esc(x[0])+'">'+esc(x[0])+' → '+x[1]+'</button>';}).join('')+'</details>';}
  $('res').innerHTML=h+'</div>';}
 function run(){var v=$('a').value;if(!v.trim()){$('res').innerHTML='';return;}var pk=pick(v),addr=pk.addr,hs=pk.hs,o2=pk.o2,src='<div class="nm">読取：'+esc(addr)+'</div>';
  function list(title,arr){var h='<div class="card">'+src+'<b>'+title+'</b>';arr.slice(0,12).forEach(function(t){h+='<button class="c" data-t="'+esc(t)+'">'+esc(t)+'</button>';});$('res').innerHTML=h+'</div>';}
@@ -83,8 +88,8 @@ function run(){var v=$('a').value;if(!v.trim()){$('res').innerHTML='';return;}va
  var x=hs[0],o=x.w?resolve({p:x.p,c:x.c,rest:x.w+x.rest}):resolve(x);o.src=addr;if(pk.mismatch)o.warn.push('郵便番号の地域と住所が一致しません。〔'+pk.mismatch.z+'〕');show(o);if(pk.mismatch){var h0=$('res').innerHTML;$('res').innerHTML=h0+'<button class="c" data-t="'+esc(pk.mismatch.a)+'">郵便番号の地域で調べる：'+esc(pk.mismatch.a)+'</button>';}
  if(o2.length){var h=$('res').innerHTML;o2.forEach(function(t){h+='<button class="c" data-t="'+esc(t)+'">別の住所：'+esc(t)+'</button>';});$('res').innerHTML=h;}}
 $('clr').onclick=function(){$('a').value='';$('res').innerHTML='';};
-$('res').onclick=function(e){var t=e.target.getAttribute&&e.target.getAttribute('data-t');if(t){$('a').value=t;run();}};
-function qinit(){var m=(location.hash+'&'+location.search).match(/[#?&]q=([^&]*)/);if(m){try{$('a').value=decodeURIComponent(m[1].replace(/\+/g,' '));run();}catch(e){}}}
+$('res').onclick=function(e){var b=e.target.closest?e.target.closest('button'):e.target,t=b&&b.getAttribute&&b.getAttribute('data-t');if(t){$('a').value=t;run();return;}var c=b&&b.getAttribute&&b.getAttribute('data-c');if(c){var k=document.querySelector('#res .code');if(k){k.textContent=c;k.nextElementSibling.textContent='手動選択：'+b.getAttribute('data-l');}}};
+function qinit(){if(!D)return;var m=(location.hash+'&'+location.search).match(/[#?&]q=([^&]*)/);if(m){var v=m[1].replace(/\+/g,' ');try{v=decodeURIComponent(v.replace(/%(?![0-9A-Fa-f]{2})/g,'%25'));}catch(e){}$('a').value=v;run();}}
 $('a').addEventListener('paste',function(){setTimeout(run,100);});$('a').addEventListener('change',run);var ll=0,tm;$('a').addEventListener('input',function(){var n=this.value.length;if(n-ll>=6||(this.value.length<=14&&zipOf(this.value))){clearTimeout(tm);tm=setTimeout(run,300);}ll=n;});
 var sp=$('sp'),sc=$('sc'),sw=$('sw');function populate(){sp.length=1;sc.length=1;sw.length=1;Object.keys(D).forEach(function(p){sp.add(new Option(p,p));});}
 sp.onchange=function(){sc.length=1;sw.length=1;if(sp.value)Object.keys(D[sp.value]).forEach(function(c){sc.add(new Option(c,c));});};
@@ -95,6 +100,7 @@ var VER='';
 function setData(o){D=o.D;Y=o.Y;Z=o.Z;VER=o.v||'';$('ver').textContent=VER;populate();$('setup').style.display='none';$('app').style.display='';if(!window._qd){window._qd=1;qinit();}}
 function loadText(t,save){var o=JSON.parse(t);if(!o||!o.D||!o.Y||!o.Z)throw new Error('bad');setData(o);if(save){try{localStorage.setItem('shiwake_data',t);}catch(e){$('res').innerHTML='<div class="card warn">この端末に保存できませんでした。次回も読み込みが必要です。</div>';}}}
 $('file').onchange=function(){var f=this.files&&this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){try{loadText(r.result,true);}catch(e){var m=$('setupmsg');m.textContent='読み込めませんでした。コード表のファイル（shiwake_data.json）を選んでください。';m.style.display='';}};r.readAsText(f);};
+window.addEventListener('hashchange',qinit);
 $('swap').onclick=function(e){e.preventDefault();$('setup').style.display='';};
 (function(){var s=null;try{s=localStorage.getItem('shiwake_data');}catch(e){}if(s){try{loadText(s,false);}catch(e){s=null;}}
 fetch('shiwake_data.json',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text();}).then(function(t){if(t===s)return;loadText(t,true);}).catch(function(){if(!s)$('setup').style.display='';});})();
